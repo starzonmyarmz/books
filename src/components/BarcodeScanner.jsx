@@ -1,46 +1,72 @@
 import { useEffect, useRef } from "preact/hooks"
 import { useSignal } from "@preact/signals"
-import { BrowserMultiFormatReader } from "@zxing/browser"
 import { Camera } from "lucide-preact"
+
+const supported =
+  typeof window !== "undefined" && "BarcodeDetector" in window
 
 export function BarcodeScanner({ onDetected }) {
   const videoRef = useRef(null)
   const error = useSignal(null)
-  const active = useSignal(false)
-  const readerRef = useRef(null)
 
   useEffect(() => {
-    let controls
+    if (!supported) {
+      error.value = "Barcode scanning not supported in this browser"
+      return
+    }
+
+    let stream
+    let rafId
+    let done = false
+
+    const detector = new window.BarcodeDetector({ formats: ["ean_13", "ean_8"] })
 
     async function start() {
       try {
-        readerRef.current = new BrowserMultiFormatReader()
-        controls = await readerRef.current.decodeFromVideoDevice(
-          undefined,
-          videoRef.current,
-          (result, err) => {
-            if (result) {
-              const text = result.getText()
-              if (/^\d{13}$/.test(text) || /^\d{10}$/.test(text)) {
-                controls?.stop()
-                onDetected(text)
-              }
-            }
-          },
-        )
-        active.value = true
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+        })
+        if (done) {
+          stream.getTracks().forEach((t) => t.stop())
+          return
+        }
+        videoRef.current.srcObject = stream
+        await videoRef.current.play()
+        scan()
       } catch (e) {
-        error.value =
-          e.name === "NotAllowedError"
-            ? "Camera permission denied"
-            : "Camera unavailable"
+        if (!done) {
+          error.value =
+            e.name === "NotAllowedError"
+              ? "Camera permission denied"
+              : "Camera unavailable"
+        }
       }
+    }
+
+    async function scan() {
+      if (done || !videoRef.current) return
+      try {
+        const barcodes = await detector.detect(videoRef.current)
+        for (const b of barcodes) {
+          if (/^\d{8}$|^\d{13}$/.test(b.rawValue)) {
+            done = true
+            stream?.getTracks().forEach((t) => t.stop())
+            onDetected(b.rawValue)
+            return
+          }
+        }
+      } catch {
+        // frame not ready yet
+      }
+      rafId = requestAnimationFrame(scan)
     }
 
     start()
 
     return () => {
-      controls?.stop()
+      done = true
+      cancelAnimationFrame(rafId)
+      stream?.getTracks().forEach((t) => t.stop())
     }
   }, [])
 
