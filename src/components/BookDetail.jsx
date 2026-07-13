@@ -39,7 +39,7 @@ export function BookDetail({ book, onClose, onSave }) {
         isbn: book.isbn,
         title: editTitle.value,
         author: book.author,
-        google_id: book.google_id,
+        openlibrary_id: book.openlibrary_id,
         pages: book.pages,
         genre: book.genre,
         status: editStatus.value,
@@ -69,16 +69,16 @@ export function BookDetail({ book, onClose, onSave }) {
     <dialog
       open
       class="bookdetail"
-      style={`--bg-url: url(${coverURL(book.google_id)})`}
+      style={`--bg-url: url(${coverURL(book.isbn)})`}
     >
       <div class="bookdetail-content">
         <button class="bookdetail-close" onClick={onClose}>
           <X size={24} />
         </button>
 
-        {book.google_id ? (
+        {book.isbn ? (
           <img
-            src={coverURL(book.google_id, 2)}
+            src={coverURL(book.isbn, "L")}
             alt={`Cover of ${book.title}`}
             class="bookdetail-cover"
             loading="lazy"

@@ -26,12 +26,10 @@ export function Bookshelf() {
 
         const headers = values[0]
 
-        rows.value = values
-          .slice(1)
-          .map((row, i) => ({
-            ...Object.fromEntries(headers.map((h, j) => [h, row[j] ?? ""])),
-            _rowIndex: i + 2,
-          }))
+        rows.value = values.slice(1).map((row, i) => ({
+          ...Object.fromEntries(headers.map((h, j) => [h, row[j] ?? ""])),
+          _rowIndex: i + 2,
+        }))
       })
       .catch(() => {})
   })
@@ -121,14 +119,14 @@ export function Bookshelf() {
                     hidden={hidden}
                     onClick={() => {
                       const img = new Image()
-                      img.src = coverURL(book.google_id, 2)
+                      img.src = coverURL(book.isbn, "L")
                       page.value = "detail"
                       selectedBook.value = book
                     }}
                   >
-                    {book.google_id ? (
+                    {book.isbn ? (
                       <img
-                        src={coverURL(book.google_id)}
+                        src={coverURL(book.isbn)}
                         alt={`Cover of ${book.title}`}
                         class="bookshelf-cover"
                         loading="lazy"

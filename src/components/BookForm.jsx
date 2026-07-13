@@ -24,7 +24,7 @@ export function BookForm({ onClose }) {
   const author = useSignal("")
   const pages = useSignal("")
   const genre = useSignal("")
-  const googleId = useSignal("")
+  const olid = useSignal("")
   const status = useSignal("want")
   const rating = useSignal("")
 
@@ -44,9 +44,9 @@ export function BookForm({ onClose }) {
         author.value = book.authors
         pages.value = book.pages
         genre.value = book.genre
-        googleId.value = book.google_id
-        if (book.google_id) {
-          new Image().src = coverURL(book.google_id, 2)
+        olid.value = book.openlibrary_id
+        if (clean) {
+          new Image().src = coverURL(clean, "L")
         }
         step.value = "found"
       } else {
@@ -54,7 +54,7 @@ export function BookForm({ onClose }) {
         author.value = ""
         pages.value = ""
         genre.value = ""
-        googleId.value = ""
+        olid.value = ""
         step.value = "notfound"
       }
     } catch {
@@ -92,7 +92,7 @@ export function BookForm({ onClose }) {
     author.value = ""
     pages.value = ""
     genre.value = ""
-    googleId.value = ""
+    olid.value = ""
     rating.value = ""
     status.value = "want"
     step.value = "manual"
@@ -112,7 +112,7 @@ export function BookForm({ onClose }) {
         isbn: scannedISBN.value,
         title: title.value,
         author: author.value,
-        google_id: googleId.value,
+        openlibrary_id: olid.value,
         pages: pages.value,
         genre: genre.value,
         status: status.value,
@@ -181,9 +181,9 @@ export function BookForm({ onClose }) {
 
       {(step.value === "found" || step.value === "manual") && (
         <form class="bookform-content" onSubmit={handleSubmit}>
-          {googleId.value ? (
+          {scannedISBN.value ? (
             <img
-              src={coverURL(googleId.value, 2)}
+              src={coverURL(scannedISBN.value, "L")}
               alt={`Cover of ${title}`}
               class="bookdetail-cover"
               loading="lazy"
