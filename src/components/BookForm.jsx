@@ -8,12 +8,12 @@ import { BarcodeScanner } from "./BarcodeScanner.jsx"
 import { appendRow } from "../sheets.js"
 import { coverURL, lookupISBN } from "../books.js"
 
-// step: "scan" | "found" | "notfound" | "manual"
+// step: "scan" | "isbn" | "found" | "notfound" | "manual"
 
 const isMobile = /Android|iPhone|iPod/i.test(navigator.userAgent)
 
 export function BookForm({ onClose }) {
-  const step = useSignal(isMobile ? "scan" : "manual")
+  const step = useSignal(isMobile ? "scan" : "isbn")
   const isbnInput = useSignal("")
   const loading = useSignal(false)
   const lookupError = useSignal(null)
@@ -99,10 +99,16 @@ export function BookForm({ onClose }) {
     step.value = "manual"
   }
 
-  function goScan() {
+  function goSearch() {
     isbnInput.value = ""
     lookupError.value = null
-    step.value = "scan"
+    step.value = isMobile ? "scan" : "isbn"
+  }
+
+  function handleIsbnSearch(e) {
+    e.preventDefault()
+    const raw = isbnInput.value.trim()
+    if (raw) doLookup(raw)
   }
 
   async function handleSubmit(e) {
@@ -162,6 +168,39 @@ export function BookForm({ onClose }) {
         </div>
       )}
 
+      {step.value === "isbn" && (
+        <div class="bookform-content bookform-scan">
+          <h2>Add a Book</h2>
+
+          <form onSubmit={handleIsbnSearch}>
+            <div class="field">
+              <input
+                type="text"
+                value={isbnInput}
+                onInput={(e) => (isbnInput.value = e.currentTarget.value)}
+                placeholder="978…"
+                inputmode="numeric"
+                autofocus
+              />
+            </div>
+
+            {loading.value && <p class="hint">Looking up…</p>}
+            {lookupError.value && (
+              <p class="hint hint-error">{lookupError.value}</p>
+            )}
+
+            <div class="field-actions">
+              <button class="btn" type="submit">
+                Search
+              </button>
+              <button class="btn" type="button" onClick={onClose}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
       {step.value === "notfound" && (
         <div class="bookform-content bookform-notfound">
           <MissingBook />
@@ -172,7 +211,7 @@ export function BookForm({ onClose }) {
               <button class="btn" type="button" onClick={goManual}>
                 Add manually
               </button>
-              <button class="btn" type="button" onClick={goScan}>
+              <button class="btn" type="button" onClick={goSearch}>
                 Try again
               </button>
             </div>
@@ -271,12 +310,8 @@ export function BookForm({ onClose }) {
               <button class="btn" type="submit">
                 Save book
               </button>
-              <button
-                class="btn"
-                type="button"
-                onClick={isMobile ? goScan : onClose}
-              >
-                {isMobile ? "Back" : "Cancel"}
+              <button class="btn" type="button" onClick={goSearch}>
+                Back
               </button>
             </div>
           </div>
