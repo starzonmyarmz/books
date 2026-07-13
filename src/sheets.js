@@ -2,6 +2,26 @@ import { token, clearToken } from "./auth.js"
 import { SPREADSHEET_ID } from "./config.js"
 
 const BASE = "https://sheets.googleapis.com/v4/spreadsheets"
+const CACHE_TTL = 7 * 24 * 60 * 60 * 1000
+
+function readCache(sheetName) {
+  const raw = localStorage.getItem(`sheet-cache:${sheetName}`)
+  if (!raw) return null
+  const { data, time } = JSON.parse(raw)
+  if (Date.now() - time > CACHE_TTL) return null
+  return data
+}
+
+function writeCache(sheetName, data) {
+  localStorage.setItem(
+    `sheet-cache:${sheetName}`,
+    JSON.stringify({ data, time: Date.now() }),
+  )
+}
+
+function clearCache(sheetName) {
+  localStorage.removeItem(`sheet-cache:${sheetName}`)
+}
 
 function headers() {
   return {
@@ -53,14 +73,21 @@ export async function appendRow(sheetName, fields) {
     headers: headers(),
     body: JSON.stringify({ values: [values] }),
   })
-  return handleResponse(resp)
+  const data = await handleResponse(resp)
+  clearCache(sheetName)
+  return data
 }
 
 export async function getRows(sheetName) {
+  const cached = readCache(sheetName)
+  if (cached) return cached
+
   const range = `'${sheetName}'!A:K`
   const url = `${BASE}/${SPREADSHEET_ID}/values/${range}?valueRenderOption=UNFORMATTED_VALUE`
   const resp = await fetch(url, { headers: headers() })
-  return handleResponse(resp)
+  const data = await handleResponse(resp)
+  writeCache(sheetName, data)
+  return data
 }
 
 export async function updateRow(sheetName, rowIndex, fields) {
@@ -73,5 +100,7 @@ export async function updateRow(sheetName, rowIndex, fields) {
     headers: headers(),
     body: JSON.stringify({ range, values: [values] }),
   })
-  return handleResponse(resp)
+  const data = await handleResponse(resp)
+  clearCache(sheetName)
+  return data
 }
