@@ -8,6 +8,21 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["icon.svg"],
+      workbox: {
+        runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/covers\.openlibrary\.org\/.*/,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "book-covers",
+              expiration: {
+                maxEntries: 500,
+                maxAgeSeconds: 30 * 24 * 60 * 60,
+              },
+            },
+          },
+        ],
+      },
       manifest: {
         name: "My Bookshelf",
         short_name: "Bookshelf",
