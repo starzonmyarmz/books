@@ -2,6 +2,7 @@ import { useSignal } from "@preact/signals"
 import { useRef } from "preact/hooks"
 
 import { MissingBook } from "./MissingBook.jsx"
+import { BookCover } from "./BookCover.jsx"
 import { BarcodeScanner } from "./BarcodeScanner.jsx"
 
 import { appendRow } from "../sheets.js"
@@ -181,16 +182,12 @@ export function BookForm({ onClose }) {
 
       {(step.value === "found" || step.value === "manual") && (
         <form class="bookform-content" onSubmit={handleSubmit}>
-          {scannedISBN.value ? (
-            <img
-              src={coverURL(scannedISBN.value, "L")}
-              alt={`Cover of ${title}`}
-              class="bookdetail-cover"
-              loading="lazy"
-            />
-          ) : (
-            <MissingBook />
-          )}
+          <BookCover
+            isbn={scannedISBN.value}
+            title={title.value}
+            size="L"
+            klass="bookdetail-cover"
+          />
 
           <div class="bookform-info">
             <h2>{step.value === "found" ? "Confirm Book" : "Add a Book"}</h2>

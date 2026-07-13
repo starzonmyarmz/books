@@ -58,7 +58,7 @@ export async function appendRow(sheetName, fields) {
 
 export async function getRows(sheetName) {
   const range = `'${sheetName}'!A:K`
-  const url = `${BASE}/${SPREADSHEET_ID}/values/${range}`
+  const url = `${BASE}/${SPREADSHEET_ID}/values/${range}?valueRenderOption=UNFORMATTED_VALUE`
   const resp = await fetch(url, { headers: headers() })
   return handleResponse(resp)
 }

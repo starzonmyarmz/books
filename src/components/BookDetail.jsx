@@ -1,7 +1,7 @@
 import { useSignal } from "@preact/signals"
 import { Star, X, Pencil } from "lucide-preact"
 import { BookDetailMeta } from "./BookDetailMeta.jsx"
-import { MissingBook } from "./MissingBook.jsx"
+import { BookCover } from "./BookCover.jsx"
 import { coverURL } from "../books.js"
 import { updateRow } from "../sheets.js"
 
@@ -76,18 +76,12 @@ export function BookDetail({ book, onClose, onSave }) {
           <X size={24} />
         </button>
 
-        {book.isbn ? (
-          <img
-            src={coverURL(book.isbn, "L")}
-            alt={`Cover of ${book.title}`}
-            class="bookdetail-cover"
-            loading="lazy"
-            width="300"
-            height="450"
-          />
-        ) : (
-          <MissingBook klass="bookdetail-cover" />
-        )}
+        <BookCover
+          isbn={book.isbn}
+          title={book.title}
+          size="L"
+          klass="bookdetail-cover"
+        />
 
         {editing.value ? (
           <form class="bookdetail-info" onSubmit={handleSave}>

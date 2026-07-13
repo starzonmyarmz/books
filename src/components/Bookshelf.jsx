@@ -4,8 +4,22 @@ import { Plus } from "lucide-preact"
 
 import { BookForm } from "./BookForm.jsx"
 import { BookDetail } from "./BookDetail.jsx"
-import { MissingBook } from "./MissingBook.jsx"
+import { BookCover } from "./BookCover.jsx"
 import { coverURL } from "../books.js"
+
+const DATE_FIELDS = new Set(["date_added", "date_finished"])
+
+// Sheets stores dates as a serial number (days since 1899-12-30) once
+// USER_ENTERED parses our ISO string; UNFORMATTED_VALUE reads give us that
+// serial back instead of formatted text, so convert it to ISO for <input type="date">.
+function cellValue(header, raw) {
+  if (DATE_FIELDS.has(header) && typeof raw === "number") {
+    return new Date(Math.round((raw - 25569) * 86400000))
+      .toISOString()
+      .split("T")[0]
+  }
+  return raw
+}
 
 export function Bookshelf() {
   const rows = useSignal(null)
@@ -27,7 +41,9 @@ export function Bookshelf() {
         const headers = values[0]
 
         rows.value = values.slice(1).map((row, i) => ({
-          ...Object.fromEntries(headers.map((h, j) => [h, row[j] ?? ""])),
+          ...Object.fromEntries(
+            headers.map((h, j) => [h, cellValue(h, row[j] ?? "")]),
+          ),
           _rowIndex: i + 2,
         }))
       })
@@ -124,16 +140,11 @@ export function Bookshelf() {
                       selectedBook.value = book
                     }}
                   >
-                    {book.isbn ? (
-                      <img
-                        src={coverURL(book.isbn)}
-                        alt={`Cover of ${book.title}`}
-                        class="bookshelf-cover"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <MissingBook klass="bookshelf-cover" />
-                    )}
+                    <BookCover
+                      isbn={book.isbn}
+                      title={book.title}
+                      klass="bookshelf-cover"
+                    />
                     <div class="bookshelf-title">{book.title}</div>
                     <div class="bookshelf-author">{book.author}</div>
                   </button>
