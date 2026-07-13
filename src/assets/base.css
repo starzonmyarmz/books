@@ -66,6 +66,7 @@ header {
   grid-template-columns: auto auto;
   position: sticky;
   top: 0;
+  z-index: calc(infinity);
 
   @media (width >= 728px) {
     grid-template-columns: 1fr 1fr 1fr;
