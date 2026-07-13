@@ -9,8 +9,10 @@ import { coverURL, lookupISBN } from "../books.js"
 
 // step: "scan" | "found" | "notfound" | "manual"
 
+const isMobile = /Android|iPhone|iPod/i.test(navigator.userAgent)
+
 export function BookForm({ onClose }) {
-  const step = useSignal("scan")
+  const step = useSignal(isMobile ? "scan" : "manual")
   const isbnInput = useSignal("")
   const loading = useSignal(false)
   const lookupError = useSignal(null)
@@ -272,8 +274,12 @@ export function BookForm({ onClose }) {
               <button class="btn" type="submit">
                 Save book
               </button>
-              <button class="btn" type="button" onClick={goScan}>
-                Back
+              <button
+                class="btn"
+                type="button"
+                onClick={isMobile ? goScan : onClose}
+              >
+                {isMobile ? "Back" : "Cancel"}
               </button>
             </div>
           </div>
