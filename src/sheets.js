@@ -22,8 +22,31 @@ async function handleResponse(resp) {
   return resp.json()
 }
 
-export async function appendRow(sheetName, values) {
-  const range = `'${sheetName}'!A:K`
+function colLetter(index) {
+  let n = index + 1
+  let s = ""
+  while (n > 0) {
+    const rem = (n - 1) % 26
+    s = String.fromCharCode(65 + rem) + s
+    n = Math.floor((n - 1) / 26)
+  }
+  return s
+}
+
+// Column order in the sheet isn't guaranteed to match our schema, so writes
+// look up the actual header row and map fields by name instead of position.
+async function getColumns(sheetName) {
+  const range = `'${sheetName}'!1:1`
+  const url = `${BASE}/${SPREADSHEET_ID}/values/${range}`
+  const resp = await fetch(url, { headers: headers() })
+  const data = await handleResponse(resp)
+  return data.values?.[0] ?? []
+}
+
+export async function appendRow(sheetName, fields) {
+  const columns = await getColumns(sheetName)
+  const values = columns.map((col) => fields[col] ?? "")
+  const range = `'${sheetName}'!A:${colLetter(columns.length - 1)}`
   const url = `${BASE}/${SPREADSHEET_ID}/values/${range}:append?valueInputOption=USER_ENTERED`
   const resp = await fetch(url, {
     method: "POST",
@@ -40,8 +63,10 @@ export async function getRows(sheetName) {
   return handleResponse(resp)
 }
 
-export async function updateRow(sheetName, rowIndex, values) {
-  const range = `'${sheetName}'!A${rowIndex}:K${rowIndex}`
+export async function updateRow(sheetName, rowIndex, fields) {
+  const columns = await getColumns(sheetName)
+  const values = columns.map((col) => fields[col] ?? "")
+  const range = `'${sheetName}'!A${rowIndex}:${colLetter(columns.length - 1)}${rowIndex}`
   const url = `${BASE}/${SPREADSHEET_ID}/values/${range}?valueInputOption=USER_ENTERED`
   const resp = await fetch(url, {
     method: "PUT",

@@ -35,20 +35,20 @@ export function BookDetail({ book, onClose, onSave }) {
     e.preventDefault()
     saving.value = true
     try {
-      const row = [
-        book.isbn,
-        editTitle.value,
-        book.author,
-        book.google_id,
-        book.pages,
-        book.genre,
-        editStatus.value,
-        editDateAdded.value,
-        editDateFinished.value,
-        editRating.value,
-        book.notes,
-      ]
-      await updateRow("books", book._rowIndex, row)
+      const fields = {
+        isbn: book.isbn,
+        title: editTitle.value,
+        author: book.author,
+        google_id: book.google_id,
+        pages: book.pages,
+        genre: book.genre,
+        status: editStatus.value,
+        date_added: editDateAdded.value,
+        date_finished: editDateFinished.value,
+        rating: editRating.value,
+        notes: book.notes,
+      }
+      await updateRow("books", book._rowIndex, fields)
       onSave({
         ...book,
         title: editTitle.value,
@@ -120,9 +120,7 @@ export function BookDetail({ book, onClose, onSave }) {
                   type="date"
                   id="edit-date-added"
                   value={editDateAdded}
-                  onInput={(e) =>
-                    (editDateAdded.value = e.currentTarget.value)
-                  }
+                  onInput={(e) => (editDateAdded.value = e.currentTarget.value)}
                 />
               </div>
 

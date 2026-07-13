@@ -106,19 +106,19 @@ export function BookForm({ onClose }) {
     e.preventDefault()
     try {
       const now = new Date().toISOString().split("T")[0]
-      await appendRow("books", [
-        scannedISBN.value,
-        title.value,
-        author.value,
-        googleId.value,
-        pages.value,
-        genre.value,
-        status.value,
-        now,
-        "",
-        rating.value || "",
-        "",
-      ])
+      await appendRow("books", {
+        isbn: scannedISBN.value,
+        title: title.value,
+        author: author.value,
+        google_id: googleId.value,
+        pages: pages.value,
+        genre: genre.value,
+        status: status.value,
+        date_added: now,
+        date_finished: "",
+        rating: rating.value || "",
+        notes: "",
+      })
       onClose()
     } catch (err) {
       alert("Failed to save: " + err.message)
@@ -201,9 +201,7 @@ export function BookForm({ onClose }) {
                     type="text"
                     id="isbn"
                     value={scannedISBN}
-                    onInput={(e) =>
-                      (scannedISBN.value = e.currentTarget.value)
-                    }
+                    onInput={(e) => (scannedISBN.value = e.currentTarget.value)}
                     placeholder="978…"
                     inputmode="numeric"
                   />
