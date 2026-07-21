@@ -1,3 +1,5 @@
+import { categorize } from "./genres.js"
+
 const API = "https://openlibrary.org/api/books"
 
 export function coverURL(isbn, size = "M") {
@@ -23,7 +25,7 @@ export async function lookupISBN(isbn) {
     title: info.title || "",
     authors: info.authors ? info.authors.map((a) => a.name).join(", ") : "",
     pages: info.number_of_pages ? String(info.number_of_pages) : "",
-    genre: info.subjects ? info.subjects[0].name : "",
+    genre: categorize(info.subjects),
     openlibrary_id: info.identifiers?.openlibrary?.[0] || "",
   }
 }

@@ -6,6 +6,7 @@ import { BookForm } from "./BookForm.jsx"
 import { BookDetail } from "./BookDetail.jsx"
 import { BookCover } from "./BookCover.jsx"
 import { coverURL } from "../books.js"
+import { CATEGORIES } from "../genres.js"
 
 const DATE_FIELDS = new Set(["date_added", "date_finished"])
 
@@ -28,8 +29,8 @@ export function Bookshelf() {
   const filterGenre = useSignal("")
   const selectedBook = useSignal(null)
 
-  useSignalEffect(() => {
-    getRows("books")
+  function loadRows() {
+    return getRows("books")
       .then((data) => {
         const values = data.values
 
@@ -48,7 +49,9 @@ export function Bookshelf() {
         }))
       })
       .catch(() => {})
-  })
+  }
+
+  useSignalEffect(loadRows)
 
   return (
     <main id={page}>
@@ -87,9 +90,11 @@ export function Bookshelf() {
                 onChange={(e) => (filterGenre.value = e.target.value)}
               >
                 <option value="">Any genre</option>
-                <option value="one">one</option>
-                <option value="two">two</option>
-                <option value="three">three</option>
+                {CATEGORIES.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
               </select>
             </>
           )}
