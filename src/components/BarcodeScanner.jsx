@@ -1,24 +1,40 @@
 import { useEffect, useRef } from "preact/hooks"
 import { useSignal } from "@preact/signals"
 import { BrowserMultiFormatReader } from "@zxing/browser"
+import { DecodeHintType, BarcodeFormat } from "@zxing/library"
 import { Camera } from "lucide-preact"
+
+const EAN13_HINTS = new Map([[DecodeHintType.POSSIBLE_FORMATS, [BarcodeFormat.EAN_13]]])
 
 export function BarcodeScanner({ onDetected }) {
   const videoRef = useRef(null)
   const error = useSignal(null)
   const controlsRef = useRef(null)
+  const lastDetected = useRef(null)
+  const confirmTimer = useRef(null)
 
   useEffect(() => {
-    const reader = new BrowserMultiFormatReader()
+    const reader = new BrowserMultiFormatReader(EAN13_HINTS)
 
     reader
       .decodeFromVideoDevice(undefined, videoRef.current, (result, err, controls) => {
         controlsRef.current = controls
         if (result) {
           const text = result.getText()
-          if (/^\d{13}$/.test(text) || /^\d{10}$/.test(text)) {
-            controls?.stop()
-            onDetected(text)
+          if (/^\d{13}$/.test(text)) {
+            // Require the same value twice in a row to reduce misreads
+            if (lastDetected.current === text) {
+              clearTimeout(confirmTimer.current)
+              controls?.stop()
+              onDetected(text)
+            } else {
+              lastDetected.current = text
+              clearTimeout(confirmTimer.current)
+              // Reset if a different value comes in within 2s
+              confirmTimer.current = setTimeout(() => {
+                lastDetected.current = null
+              }, 2000)
+            }
           }
         }
       })
@@ -31,6 +47,7 @@ export function BarcodeScanner({ onDetected }) {
 
     return () => {
       controlsRef.current?.stop()
+      clearTimeout(confirmTimer.current)
     }
   }, [])
 
