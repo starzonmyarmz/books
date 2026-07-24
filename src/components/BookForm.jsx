@@ -1,5 +1,4 @@
 import { useSignal } from "@preact/signals"
-import { useRef } from "preact/hooks"
 
 import { MissingBook } from "./MissingBook.jsx"
 import { BookCover } from "./BookCover.jsx"
@@ -17,7 +16,6 @@ export function BookForm({ onClose }) {
   const isbnInput = useSignal("")
   const loading = useSignal(false)
   const lookupError = useSignal(null)
-  const lookupTimer = useRef(null)
 
   // book fields
   const scannedISBN = useSignal("")
@@ -63,24 +61,6 @@ export function BookForm({ onClose }) {
     } finally {
       loading.value = false
     }
-  }
-
-  function handleISBNInput(e) {
-    isbnInput.value = e.currentTarget.value
-    if (lookupTimer.current) clearTimeout(lookupTimer.current)
-    lookupTimer.current = setTimeout(() => {
-      const raw = isbnInput.value.trim()
-      if (raw) doLookup(raw)
-    }, 600)
-  }
-
-  function handleISBNBlur() {
-    if (lookupTimer.current) {
-      clearTimeout(lookupTimer.current)
-      lookupTimer.current = null
-    }
-    const raw = isbnInput.value.trim()
-    if (raw) doLookup(raw)
   }
 
   function handleBarcodeScan(isbn) {
@@ -144,27 +124,31 @@ export function BookForm({ onClose }) {
 
           <p class="bookform-or">or enter ISBN manually</p>
 
-          <div class="field">
-            <input
-              type="text"
-              value={isbnInput}
-              onInput={handleISBNInput}
-              onBlur={handleISBNBlur}
-              placeholder="978…"
-              inputmode="numeric"
-            />
-          </div>
+          <form onSubmit={handleIsbnSearch}>
+            <div class="field">
+              <input
+                type="text"
+                value={isbnInput}
+                onInput={(e) => (isbnInput.value = e.currentTarget.value)}
+                placeholder="978…"
+                inputmode="numeric"
+              />
+            </div>
 
-          {loading.value && <p class="hint">Looking up…</p>}
-          {lookupError.value && (
-            <p class="hint hint-error">{lookupError.value}</p>
-          )}
+            {loading.value && <p class="hint">Looking up…</p>}
+            {lookupError.value && (
+              <p class="hint hint-error">{lookupError.value}</p>
+            )}
 
-          <div class="field-actions">
-            <button class="btn" type="button" onClick={onClose}>
-              Cancel
-            </button>
-          </div>
+            <div class="field-actions">
+              <button class="btn" type="submit">
+                Search
+              </button>
+              <button class="btn" type="button" onClick={onClose}>
+                Cancel
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
