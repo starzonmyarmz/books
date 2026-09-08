@@ -29,8 +29,6 @@ jobs:
           export const CLIENT_ID = "${{ secrets.CLIENT_ID }}"
           export const SPREADSHEET_ID = "${{ secrets.SPREADSHEET_ID }}"
           export const SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
-          export const APPS_SCRIPT_URL = "${{ secrets.APPS_SCRIPT_URL }}"
-          export const APPS_SCRIPT_SECRET = "${{ secrets.APPS_SCRIPT_SECRET }}"
           EOF
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
