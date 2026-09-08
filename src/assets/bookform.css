@@ -43,12 +43,6 @@
   margin-inline: auto;
 }
 
-.bookform-or {
-  text-align: center;
-  color: color-mix(in srgb, var(--color-text) 50%, transparent);
-  font-size: var(--font-sm);
-}
-
 .bookform-notfound {
   align-items: center;
 }
@@ -60,39 +54,4 @@
 
 .hint-error {
   color: #c0392b;
-}
-
-.barcode-scanner {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  background: #000;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-
-.barcode-video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.barcode-viewfinder {
-  position: absolute;
-  inset: 20%;
-  border: 2px solid rgba(255, 255, 255, 0.8);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.4);
-  pointer-events: none;
-}
-
-.barcode-error {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-sm);
-  height: 100%;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: var(--font-sm);
 }

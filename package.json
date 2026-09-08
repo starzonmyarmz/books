@@ -11,8 +11,6 @@
   },
   "dependencies": {
     "@preact/signals": "^2.0.3",
-    "@zxing/browser": "^0.2.0",
-    "@zxing/library": "^0.22.0",
     "lucide-preact": "^1.16.0",
     "preact": "^10.26.4"
   },

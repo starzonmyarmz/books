@@ -2,17 +2,14 @@ import { useSignal } from "@preact/signals"
 
 import { MissingBook } from "./MissingBook.jsx"
 import { BookCover } from "./BookCover.jsx"
-import { BarcodeScanner } from "./BarcodeScanner.jsx"
 
 import { appendRow } from "../sheets.js"
 import { coverURL, lookupISBN } from "../books.js"
 
-// step: "scan" | "isbn" | "found" | "notfound" | "manual"
-
-const isMobile = /Android|iPhone|iPod/i.test(navigator.userAgent)
+// step: "isbn" | "found" | "notfound" | "manual"
 
 export function BookForm({ onClose }) {
-  const step = useSignal(isMobile ? "scan" : "isbn")
+  const step = useSignal("isbn")
   const isbnInput = useSignal("")
   const loading = useSignal(false)
   const lookupError = useSignal(null)
@@ -63,11 +60,6 @@ export function BookForm({ onClose }) {
     }
   }
 
-  function handleBarcodeScan(isbn) {
-    isbnInput.value = isbn
-    doLookup(isbn)
-  }
-
   function goManual() {
     title.value = ""
     author.value = ""
@@ -82,7 +74,7 @@ export function BookForm({ onClose }) {
   function goSearch() {
     isbnInput.value = ""
     lookupError.value = null
-    step.value = isMobile ? "scan" : "isbn"
+    step.value = "isbn"
   }
 
   function handleIsbnSearch(e) {
@@ -116,42 +108,6 @@ export function BookForm({ onClose }) {
 
   return (
     <dialog open class="bookform">
-      {step.value === "scan" && (
-        <div class="bookform-content bookform-scan">
-          <h2>Add a Book</h2>
-
-          <BarcodeScanner onDetected={handleBarcodeScan} />
-
-          <p class="bookform-or">or enter ISBN manually</p>
-
-          <form onSubmit={handleIsbnSearch}>
-            <div class="field">
-              <input
-                type="text"
-                value={isbnInput}
-                onInput={(e) => (isbnInput.value = e.currentTarget.value)}
-                placeholder="978…"
-                inputmode="numeric"
-              />
-            </div>
-
-            {loading.value && <p class="hint">Looking up…</p>}
-            {lookupError.value && (
-              <p class="hint hint-error">{lookupError.value}</p>
-            )}
-
-            <div class="field-actions">
-              <button class="btn" type="submit">
-                Search
-              </button>
-              <button class="btn" type="button" onClick={onClose}>
-                Cancel
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
       {step.value === "isbn" && (
         <div class="bookform-content bookform-scan">
           <h2>Add a Book</h2>
