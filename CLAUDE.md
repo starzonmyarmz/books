@@ -14,23 +14,22 @@
 
 ### Data flow
 1. Sign in with Google OAuth → OAuth token stored in `auth.js` signal (persisted to localStorage)
-2. Add a book: type an ISBN into `BookForm`, which POSTs `{isbn, status, secret}` to a bound
-   Apps Script web app (`appsScript.js`). The script looks up the book (OpenLibrary + Google
-   Books merged), dedupes on ISBN, and appends the row itself — the client never sees
-   OpenLibrary/Google Books directly for adds, and there's no confirm/edit-before-save step
+2. Add a book: the `+` button in `Bookshelf` opens `shortcuts://run-shortcut?name=Add%20Book`,
+   handing off to a macOS/iOS Shortcut named "Add Book" that runs entirely outside this app
+   (lookup, dedupe, and appending the row are the Shortcut's problem, not the client's). The
+   app has no visibility into whether the Shortcut succeeded — it just refreshes the cached
+   sheet data (`clearCache` + reload) on `visibilitychange` when the user returns to the page
 3. Edit an existing book (rating, genre, pages, etc.) → `BookDetail` → `sheets.js` `updateRow`
 
 ### Key modules
 - `auth.js` — Google Identity Services OAuth (token client), token persisted in localStorage
-- `sheets.js` — Google Sheets v4 API (getRows, updateRow); getRows responses are cached in localStorage for a week, invalidated on any update or successful add
-- `appsScript.js` — POSTs to the Apps Script add-book endpoint (lookup + dedupe + append happen server-side)
+- `sheets.js` — Google Sheets v4 API (getRows, updateRow); getRows responses are cached in localStorage for a week, invalidated on any update or on returning to the page after an add
 - `books.js` — OpenLibrary covers (coverURL)
-- `config.js` — gitignored; holds CLIENT_ID, SPREADSHEET_ID, SCOPES, APPS_SCRIPT_URL, APPS_SCRIPT_SECRET
+- `config.js` — gitignored; holds CLIENT_ID, SPREADSHEET_ID, SCOPES
 
 ### Component tree
 - `SignInPage` — shown when not signed in
-- `Bookshelf` — shelf grid + status/genre filters + add-book entry point
-  - `BookForm` — ISBN + status input, POSTs to the Apps Script endpoint
+- `Bookshelf` — shelf grid + status/genre filters + `+` button that launches the "Add Book" Shortcut
   - `BookDetail` — full book view/edit dialog
     - `BookDetailMeta` — labeled read-only field
   - `BookCover` — renders a cover `<img>`, falling back to `MissingBook` if OpenLibrary has no cover art for that isbn (see below)
