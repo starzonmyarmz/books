@@ -1,8 +1,7 @@
 import { useSignal, useSignalEffect } from "@preact/signals"
-import { getRows } from "../sheets.js"
+import { getRows, clearCache } from "../sheets.js"
 import { Plus } from "lucide-preact"
 
-import { BookForm } from "./BookForm.jsx"
 import { BookDetail } from "./BookDetail.jsx"
 import { BookCover } from "./BookCover.jsx"
 import { coverURL } from "../books.js"
@@ -53,22 +52,32 @@ export function Bookshelf() {
 
   useSignalEffect(loadRows)
 
+  // Adding a book happens in the Shortcuts app, outside this page, so refresh
+  // when the user comes back — we have no other signal that a book was added.
+  useSignalEffect(() => {
+    function onVisible() {
+      if (document.visibilityState !== "visible") return
+      clearCache("books")
+      loadRows()
+    }
+    document.addEventListener("visibilitychange", onVisible)
+    return () => document.removeEventListener("visibilitychange", onVisible)
+  })
+
   return (
     <main id={page}>
       <header>
         <h1>My Bookshelf</h1>
 
-        {page.value !== "form" && (
-          <button
-            class="btn"
-            id="add-book-button"
-            onClick={() => {
-              page.value = "form"
-            }}
-          >
-            <Plus />
-          </button>
-        )}
+        <button
+          class="btn"
+          id="add-book-button"
+          onClick={() => {
+            location.href = "shortcuts://run-shortcut?name=Add%20Book"
+          }}
+        >
+          <Plus />
+        </button>
 
         <div id="filters">
           {page.value === "shelf" && (
@@ -100,14 +109,6 @@ export function Bookshelf() {
           )}
         </div>
       </header>
-
-      {page.value === "form" && (
-        <BookForm
-          onClose={() => {
-            page.value = "shelf"
-          }}
-        />
-      )}
 
       {page.value === "detail" && selectedBook.value && (
         <BookDetail
