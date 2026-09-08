@@ -43,10 +43,6 @@
   margin-inline: auto;
 }
 
-.bookform-notfound {
-  align-items: center;
-}
-
 .hint {
   font-size: var(--font-sm);
   color: color-mix(in srgb, var(--color-text) 60%, transparent);

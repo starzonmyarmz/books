@@ -19,7 +19,7 @@ function writeCache(sheetName, data) {
   )
 }
 
-function clearCache(sheetName) {
+export function clearCache(sheetName) {
   localStorage.removeItem(`sheet-cache:${sheetName}`)
 }
 
@@ -61,21 +61,6 @@ async function getColumns(sheetName) {
   const resp = await fetch(url, { headers: headers() })
   const data = await handleResponse(resp)
   return data.values?.[0] ?? []
-}
-
-export async function appendRow(sheetName, fields) {
-  const columns = await getColumns(sheetName)
-  const values = columns.map((col) => fields[col] ?? "")
-  const range = `'${sheetName}'!A:${colLetter(columns.length - 1)}`
-  const url = `${BASE}/${SPREADSHEET_ID}/values/${range}:append?valueInputOption=USER_ENTERED`
-  const resp = await fetch(url, {
-    method: "POST",
-    headers: headers(),
-    body: JSON.stringify({ values: [values] }),
-  })
-  const data = await handleResponse(resp)
-  clearCache(sheetName)
-  return data
 }
 
 export async function getRows(sheetName) {
